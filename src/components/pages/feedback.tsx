@@ -11,7 +11,6 @@ import {
   Trash2,
   AlertTriangle,
   ChevronDown,
-  ChevronUp,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -57,17 +56,6 @@ const STATUS_OPTIONS: { id: SuggestionStatus; label: string; color: string }[] =
       color: "bg-green-500/10 text-green-400 border border-green-500/20",
     },
   ];
-
-function StatusBadge({ status }: { status: string }) {
-  const opt = STATUS_OPTIONS.find((s) => s.id === status);
-  return (
-    <span
-      className={`text-xs px-2.5 py-0.5 rounded-full font-medium capitalize ${opt?.color ?? "bg-zinc-800 text-zinc-400"}`}
-    >
-      {opt?.label ?? status.toLowerCase().replace("_", " ")}
-    </span>
-  );
-}
 
 function StatusDropdown({
   value,
@@ -263,7 +251,6 @@ export default function FeedbackPage() {
     const fetchSuggestion = async () => {
       try {
         const res = await axios.get(`/api/feedback/${params.slug}`);
-        console.log(res.data);
         setSuggestion(res.data.data);
       } catch {
         setNotFound404(true);
@@ -311,7 +298,7 @@ export default function FeedbackPage() {
           fill="none"
         >
           <path
-            d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.6142 0.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.9186 27.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
+            d="M100 50.5908C100 78.2051 77.6142 100.591 50 100.591C22.3858 100.591 0 78.2051 0 50.5908C0 22.9766 22.3858 0.59082 50 0.59082C77.61420.59082 100 22.9766 100 50.5908ZM9.08144 50.5908C9.08144 73.1895 27.4013 91.5094 50 91.5094C72.5987 91.5094 90.9186 73.1895 90.9186 50.5908C90.918627.9921 72.5987 9.67226 50 9.67226C27.4013 9.67226 9.08144 27.9921 9.08144 50.5908Z"
             fill="currentColor"
           />
           <path
@@ -355,30 +342,56 @@ export default function FeedbackPage() {
       />
 
       <main className="mx-auto max-w-5xl px-4 py-24 md:py-32 flex flex-col gap-8">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-white transition-colors w-fit"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Back to suggestions
-        </Link>
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-white transition-colors w-fit"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to suggestions
+          </Link>
+
+          <div className="flex items-center gap-2">
+            {canChangeStatus && (
+              <StatusDropdown
+                value={suggestion.status as SuggestionStatus}
+                onChange={handleStatusChange}
+              />
+            )}
+            {canEdit && (
+              <button
+                onClick={() => setEditOpen(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-zinc-700 bg-zinc-800 text-xs font-medium text-zinc-200 hover:border-zinc-600 transition-colors"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                Edit
+              </button>
+            )}
+            {canDelete && (
+              <button
+                onClick={() => setDeleteOpen(true)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-red-900/50 bg-red-950/30 text-xs font-medium text-red-400 hover:border-red-700 hover:bg-red-950/50 transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Delete
+              </button>
+            )}
+          </div>
+        </div>
 
         <div className="flex items-start gap-6">
-          <div className="flex flex-col items-center justify-center gap-1 px-3 py-5  border group hover:text-primary hover:bg-primary/10 transition-colors hover:border-primary/40 border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg min-w-11">
-            {" "}
-            {/** votes */}
-            <button className="transition-colors text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200">
-              <ChevronUp className="w-6 h-6 group-hover:text-primary transition-colors" />
-            </button>
-            <span className="text-sm font-semibold leading-none">0</span>
-          </div>
+          <SuggestionActions
+            suggestionId={suggestion.id}
+            initialVotes={suggestion.votes?.length ?? 0}
+            hasVoted={!!hasVoted}
+            currentUserId={session?.data?.user?.id}
+          />
           <div className="flex flex-col gap-3 flex-1">
-            {" "}
-            {/** suggestion stuff */}
             <div className="flex flex-col gap-3">
-              {" "}
-              {/** title and meta */}
-              <p className="text-2xl font-bold">{suggestion.title}</p>
+              <div className="flex items-center gap-2">
+                <CategoryIcon className="w-4 h-4 text-zinc-500" />
+                <p className="text-2xl font-bold">{suggestion.title}</p>
+              </div>
               <div className="flex items-center gap-1.5 text-sm text-white/40">
                 <Image
                   src={suggestion.author.image}
