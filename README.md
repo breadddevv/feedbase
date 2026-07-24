@@ -194,6 +194,7 @@ npm run lint
 - [ ] REST API + API keys
 - [ ] Import from Canny / Fider
 - [ ] AI duplicate detection
+- [ ] hello
 
 Have a feature request? Open an [issue](https://github.com/breadddevv/feedbase/issues) or suggest it on our own [Feedbase board](https://feedbase.app).
 
