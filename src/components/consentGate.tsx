@@ -6,12 +6,12 @@ export default function ConsentGate() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const accepted = localStorage.getItem("gwsfeedback_consent");
+    const accepted = sessionStorage.getItem("gwsfeedback_consent");
     if (!accepted) setVisible(true);
   }, []);
 
   const accept = () => {
-    localStorage.setItem("gwsfeedback_consent", "true");
+    sessionStorage.setItem("gwsfeedback_consent", "true");
     setVisible(false);
 
     fetch("/api/consent/log", { method: "POST" }).catch(() => {});

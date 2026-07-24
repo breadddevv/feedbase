@@ -20,6 +20,11 @@ export default function PrivacyPage() {
           your role/membership status in our Discord server.
         </li>
         <li>
+  <strong>Consent logging</strong> — when you accept this notice, we log
+  your Discord username (if signed in) and the time of acceptance to our
+  internal staff Discord server, for record-keeping purposes.
+</li>
+        <li>
           <strong>Content you submit</strong> — suggestions, comments, and
           votes you post on the platform.
         </li>
