@@ -104,10 +104,7 @@ export default function Home() {
   }
 
   async function handleNewPost(
-    data: Omit
-      Suggestion,
-      "id" | "votes" | "comments" | "status" | "author" | "createdAt"
-    >,
+    data: Omit<Suggestion, "id" | "votes" | "comments" | "status" | "author" | "createdAt">,
   ) {
     const payload = await axios.post("/api/feedback", {
       title: data.title,
