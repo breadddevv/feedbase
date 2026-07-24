@@ -44,6 +44,7 @@ export default function Home() {
       toast.error("No OAuth provider configured");
     }
   };
+
   useEffect(() => {
     (async () => {
       try {
@@ -51,7 +52,7 @@ export default function Home() {
         setSuggestions(
           res.data.data.map((s: Suggestion) => ({
             ...s,
-            votes: s.votes.length,
+            votes: s.votes,
             comments: s.comments.length,
           })),
         );
@@ -82,8 +83,28 @@ export default function Home() {
     (s) => activeCategory === "all" || s.category === activeCategory,
   );
 
+  async function handleVote(suggestionId: string) {
+    const userId = session?.data?.user?.id;
+    if (!userId) return;
+
+    setSuggestions((prev) =>
+      prev.map((s) => {
+        if (s.id !== suggestionId) return s;
+        const alreadyVoted = s.votes.some((v) => v.authorId === userId);
+        return {
+          ...s,
+          votes: alreadyVoted
+            ? s.votes.filter((v) => v.authorId !== userId)
+            : [...s.votes, { id: "temp", authorId: userId, suggestionId }],
+        };
+      }),
+    );
+
+    await toggleVote(suggestionId);
+  }
+
   async function handleNewPost(
-    data: Omit<
+    data: Omit
       Suggestion,
       "id" | "votes" | "comments" | "status" | "author" | "createdAt"
     >,
@@ -194,7 +215,7 @@ export default function Home() {
                       suggestion={suggestion}
                       grid={isGrid}
                       hasSession={!!session}
-                      onVote={toggleVote}
+                      onVote={handleVote}
                       votes={suggestion.votes}
                     />
                   ))}
