@@ -9,7 +9,7 @@ import { toSlug } from "@/libs/toSlug";
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
-    
+
     const allComments = await prisma.comment.findMany({
       where: { suggestionId: (await prisma.suggestion.findUnique({ where: { slug } }))?.id },
       include: {
@@ -18,7 +18,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
         suggestion: true,
       },
     });
-    
+
     const buildCommentTree = (comments: any[], parentId: string | null = null): any[] => {
       return comments
         .filter(comment => comment.parentId === parentId)
@@ -28,9 +28,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
         }))
         .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
     };
-    
+
     const nestedComments = buildCommentTree(allComments, null);
-    
+
     const data = await prisma.suggestion.findUnique({
       where: { slug },
       include: {
@@ -38,10 +38,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
         votes: true,
       },
     });
-    
-    return NextResponse.json({ 
-      success: true, 
-      data: { ...data, comments: nestedComments } 
+
+    return NextResponse.json({
+      success: true,
+      data: { ...data, comments: nestedComments }
     });
   } catch (err) {
     console.log("An error occured while getting suggestions", err);
@@ -60,10 +60,18 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ sl
 
   const { title, description, category, status } = await request.json();
 
-  const newSlug = await toSlug(title);
+  const data: Record<string, unknown> = {};
+  if (title !== undefined) {
+    data.title = title;
+    data.slug = await toSlug(title);
+  }
+  if (description !== undefined) data.description = description;
+  if (category !== undefined) data.category = category;
+  if (status !== undefined) data.status = status;
+
   const updated = await prisma.suggestion.update({
     where: { slug },
-    data: { title, description, category, status, slug: newSlug },
+    data,
     include: {
       author: { select: { id: true, name: true, image: true } },
       votes: true,
@@ -94,7 +102,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ s
   const suggestion = await prisma.suggestion.findUnique({ where: { slug } });
   if (!suggestion) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if ((suggestion.authorId !== session.user.id) && !ALLOWED_ROLES[session.user.role]) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  
+
   await discordWebhook(suggestion.id, true);
 
   await prisma.suggestion.delete({ where: { slug } });
